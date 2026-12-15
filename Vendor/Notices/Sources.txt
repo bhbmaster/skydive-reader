@@ -1,0 +1,33 @@
+Skydive Reader • third-party software and data
+
+The English neural voices run through a bundled command-line helper.
+The app and helper communicate through local pipes.
+
+Kokoro-82M v1.0, quantized by the sherpa-onnx project
+https://huggingface.co/hexgrad/Kokoro-82M
+https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_0.tar.bz2
+Archive SHA-256 72c347230107ef8a31098ec4d468a605244beef5f1ed00db97efa13518800653
+Model license in Resources/Kokoro/LICENSE. US English lexicon and
+phoneme data are from the same release. Only the English path is used.
+
+sherpa-onnx 1.13.8, C API shared library, Apple silicon
+https://github.com/k2-fsa/sherpa-onnx/tree/v1.13.8
+https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-v1.13.8-osx-arm64-shared-lib.tar.bz2
+Archive SHA-256 ae77050cdae565496059d96f5ab33d77b397a0864282a4e4a26e3b3b3effb948
+C header SHA-256 2a1b95084be8fd1deb3228fcad2fd3f7f0258b64582f7402281ec174c7b7f4ce
+
+ONNX Runtime 1.28.2 from the sherpa-onnx release
+https://github.com/microsoft/onnxruntime/tree/v1.28.2
+
+eSpeak NG phonemizer and language data
+https://github.com/espeak-ng/espeak-ng
+https://github.com/k2-fsa/sherpa-onnx/tree/v1.13.8/cmake
+
+Pinned upstream phonemizer sources used by the sherpa-onnx build
+https://github.com/csukuangfj/piper-phonemize/tree/f3ff95afc03640bc1399e113e83361192a2fafb4
+https://github.com/csukuangfj/espeak-ng/tree/ed530aa113046142eb5115cf2fc9157854d0ffe1
+
+The helper VoiceWorker is provided under GPL-3.0-or-later.
+See eSpeak-NG.txt for the GPL text. The Swift app is a separate program.
+The release and build instructions are available at
+https://github.com/bhbmaster/skydive-reader/releases/tag/v1.0.1

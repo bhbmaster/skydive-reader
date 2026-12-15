@@ -1,0 +1,46 @@
+Kokoro · Heart 197670 bytes
+Kokoro · Bella 206032 bytes
+Kokoro · Michael 224324 bytes
+Kokoro · Echo 232290 bytes
+Mac · Samantha 139906 bytes
+Kokoro-12.wav: 4.84 s, 24000 Hz, RMS 2165, peak 17479
+Kokoro-16.wav: 4.67 s, 24000 Hz, RMS 1640, peak 11267
+Kokoro-2.wav: 4.29 s, 24000 Hz, RMS 1897, peak 19075
+Kokoro-3.wav: 4.12 s, 24000 Hz, RMS 1801, peak 12112
+Mac.wav: 3.17 s, 22050 Hz, RMS 5324, peak 23336
+PASS — active voice thread selected without backlog
+PASS — startup fragment and unrelated thread suppressed
+PASS — partial UTF-8 row buffered
+PASS — completed once despite duplicate ID
+PASS — coordination, transcript, tools, hidden phases and non-assistant content rejected
+PASS — inline only by default
+PASS — opt-in assistant updates
+PASS — switch only on newer voice activity
+PASS — older voice thread ignored
+PASS — replacement baselined
+PASS — closed chat stays silent without returning to earlier chats
+PASS — Markdown, links and code cleaned
+PASS — speech boundary blocks coordination
+PASS — long prose split into bounded chunks
+PASS — cross-source duplicate suppression
+PASS — Skydive tag allowlist
+PASS — floating baseline skipped
+PASS — streamed floating text settles once
+PASS — untrusted Accessibility path fails closed without prompt
+Hotkey registration: ⌃⌥⌘. stops speech from any app.
+PASS — hidden Quick Read panel accepts editor focus
+PASS — Return submits twice and clears both times
+PASS — Escape cancels and stops
+Offscreen panel size (460.0, 638.0)
+PASS — offscreen panel stayed hidden
+PASS — player accepts Kokoro-3 and speed, never started
+PASS — player accepts Mac and speed, never started
+PASS — Quick Read enters the real render queue
+PASS — Kokoro reaches a silent test output
+PASS — pause
+PASS — resume and speed
+PASS — same reply from auto-read is ignored
+PASS — repeat last
+PASS — stop retains repeat text
+PASS — stale synthesis discarded after stop
+PASS — missing Kokoro triggers real Apple render with a silent test output

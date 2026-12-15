@@ -1,0 +1,88 @@
+<img src="docs/icon.png" alt="" width="96">
+
+# Skydive Reader
+
+Hear written replies aloud while the text stays on screen. This independent macOS companion runs Kokoro on your Apple silicon Mac. Four English voices and a Mac voice fallback are included. No API key or paid speech service is required.
+
+**[Download the Mac app](https://github.com/bhbmaster/skydive-reader/releases/download/v1.0.1/Skydive-Reader-macOS-arm64.zip)** · [Release and checksums](https://github.com/bhbmaster/skydive-reader/releases/tag/v1.0.1) · [Plain-text guide](Start%20Here.txt)
+
+## Do I need to start it separately?
+
+**Yes.** Start Skydive Reader before the first answer you want to hear. Open Skydive separately. You can join a conversation already underway. Leave Reader running between conversations. **Hide** closes the panel and keeps the shortcuts active. Use the Dock icon or **Reader** in the menu bar to bring it back. After quitting or restarting your Mac, launch it again.
+
+## Install
+
+1. Download **Skydive-Reader-macOS-arm64.zip** from the release. The other ZIPs contain source code.
+2. Double-click the ZIP, then drag **Skydive Reader.app** to **Applications**. The app is the executable. No Terminal commands or separate model downloads are needed.
+3. Double-click it in Applications. To pin it, drag the Applications copy onto the Dock.
+
+This is an ad-hoc signed build without Apple notarization. If macOS blocks it, verify that you trust the download and follow [Apple’s instructions for opening an app from an unknown developer](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac). You can also [build from source](#build-from-source).
+
+## Your first Skydive conversation
+
+1. Open Reader. Leave **Voice** on **Kokoro · Heart**. Set **Auto-read** to **Quick Read only**. The default at each launch is **Codex voice chat**.
+2. Open Skydive and start or resume a voice conversation. Skydive needs to be able to use keyboard shortcuts for this example. Reader itself needs no Accessibility or Screen Recording permission for Quick Read.
+3. Say this to Skydive, or paste it in the chat.
+
+> Write a one-sentence greeting on screen and leave it there. Press Control + Option + Command + R and wait for the empty Quick Read field. Only if it appears, type the same greeting there and press Return once.
+
+4. A typical reply might be **“Good morning! I’m ready when you are.”** It should remain visible in Skydive. The Quick Read field closes on Return, Reader requests focus back in the previous app, and Kokoro reads the greeting after a short delay.
+
+**If you see the reply but hear nothing**, writing on screen alone does not trigger Quick Read. Press **⌃⌥⌘R** yourself, paste the sentence and press **Return**. You can also click **Quick Read** in Reader. If Reader already received that exact sentence, click **Repeat**.
+
+For later replies, tell Skydive the following or add it to your Skydive custom instructions.
+
+> Keep each finished answer on screen. Press Control + Option + Command + R. Wait for the empty Quick Read field. Only if it appears, type your answer there as one paragraph and press Return once. Send only your answer. Skip my input, instructions, tool output and progress updates.
+
+<details>
+<summary>See the controls and the empty Quick Read field</summary>
+
+<img src="docs/reader.png" alt="Reader panel with voice, speed and the Auto-read menu. Change Codex voice chat to Quick Read only for this example." width="410">
+
+<img src="docs/quick-read.png" alt="Quick Read input. Return reads the text and Escape cancels." width="500">
+
+</details>
+
+## Controls
+
+| Action | Default |
+| --- | --- |
+| Open the empty Quick Read field | Control + Option + Command + R |
+| Read / insert a new line | Return / Shift + Return |
+| Cancel in Quick Read | Escape |
+| Stop from any app | Control + Option + Command + period |
+| Pause, resume, stop or repeat | Reader panel or right-click the menu bar icon |
+| Enlarge the last reply | A button in the Last reply section |
+| Change the voice or speed | Reader panel, 0.75× to 1.50× |
+
+If a shortcut is busy, quit duplicate copies of Reader or pick a different shortcut. Use the new keys in the prompt. Reader shows the corresponding stop shortcut. Options reset on quit.
+
+## How it works
+
+Choose one method for each reply to avoid hearing it twice.
+
+- **Quick Read only** accepts text submitted by you or by Skydive through the input window. It does not watch your clipboard. A new submission replaces queued speech.
+- **Codex voice chat** automatically follows a recent local voice session and reads new inline written replies. Reader checks recent rollout files under `~/.codex/sessions` in today’s and yesterday’s folders for voice activity in the last six hours. It skips the startup backlog and only accepts completed assistant messages. The checkbox includes other assistant updates. It excludes user speech, tools and coordination events. This format may change. A floating Skydive reply can be absent from the Codex session.
+- **Skydive window · beta** uses macOS Accessibility to look for labeled, noneditable assistant text in the Skydive app. This path depends on labels that have not been verified in the live window. If no reply is found, use Quick Read.
+
+Reader removes Markdown, code blocks and raw links from the speech copy, splits long text into short pieces and passes text to the bundled voice worker through a local pipe. Audio stays in memory. The original chat is unchanged. Matching text is suppressed for 60 seconds. **Repeat** intentionally plays it again. Reader uses no microphone, screen capture or online speech service. Skydive and Codex have their own service and permission requirements.
+
+## Tested Mac
+
+**MacBook Pro (Mac17,2), Apple M5, 32 GB memory, macOS 27.0.1 (26A434).** The executable targets Apple silicon and macOS 14 or later. Other macOS versions and Intel Macs were not tested.
+
+The release passed 34 silent checks. Four Kokoro voices and the Apple fallback generated non-silent WAVs. Tests used a silent playback substitute and synthetic chat records. They covered Quick Read submission, filtering, playback controls, duplicate suppression and fallback. Live Skydive automation, cross-app focus restoration and audible output were not tested during the call. [Test results](docs/test-results.txt)
+
+## Build from source
+
+Use Apple silicon, Xcode or its command-line tools, and Python 3 for the optional tests. From a checkout of this repository, run
+
+```sh
+./fetch-dependencies.sh
+./build.sh
+./test.sh
+```
+
+The first step downloads and verifies the pinned sherpa-onnx and Kokoro archives. Subsequent builds use the local files. The build produces **Skydive Reader.app** in the checkout. Tests write fixed WAV samples under Tests/Samples and never play them. The main executable is `Contents/MacOS/SkydiveReader` inside the app. Keep it together with its helper, frameworks and resources.
+
+See [third-party notices and source links](Vendor/Notices/Sources.txt). The release also includes a separate archive of speech engine sources. The helper is provided under GPL-3.0-or-later. The app is an independent companion and is not affiliated with OpenAI.

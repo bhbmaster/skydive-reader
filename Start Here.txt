@@ -1,0 +1,60 @@
+SKYDIVE READER  •  Start here
+
+Skydive Reader is a separate app. Start it before the first reply you want to
+hear. It can join a chat already in progress. Open it once and leave it
+running between conversations. After quitting or restarting your Mac,
+open it again. It does not start Skydive for you.
+
+INSTALL ON ANOTHER MAC
+
+Unzip Skydive-Reader-macOS-arm64.zip. Drag Skydive Reader.app into
+Applications, then drag the installed app to the Dock if you like.
+The voices are included. Use an Apple silicon Mac.
+
+YOUR FIRST SKYDIVE CONVERSATION
+
+1. Click Skydive Reader in the Dock or open it from Applications.
+   Leave Voice on Kokoro · Heart. Under Auto-read, choose Quick Read only.
+   You can click Hide. Reader will stay in the menu bar.
+2. Open Skydive separately. Start a voice conversation or resume one.
+3. Say this to Skydive, or paste it into the chat.
+
+   “Write a one-sentence greeting on screen and leave it there. Press
+   Control + Option + Command + R and wait for the empty Quick Read field.
+   Only if it appears, type the same greeting there and press Return once.”
+
+4. You should see the greeting in Skydive and hear it through Reader after
+   a short delay. Click Reader in the menu bar to see it again or repeat it.
+
+Writing on screen alone does not trigger Quick Read. If Skydive cannot
+use the shortcut, press it yourself or click Quick Read. Paste the
+greeting into the empty field and press Return. No screen or microphone
+permission is needed by Reader.
+
+FOR THE REST OF THE CHAT
+
+Tell Skydive “For each finished answer, keep it on screen and send
+it once to Quick Read using the same steps. Send only your answer.
+Never type anywhere if the empty Quick Read field does not appear.”
+
+CONTROLS
+
+• Control + Option + Command + R opens Quick Read. Change it under Shortcut.
+• Return reads the text. Shift + Return adds a line. Esc cancels and stops.
+• Control + Option + Command + period stops speech from any app.
+• Pause, Stop, Repeat, voice, speed and larger text are in the Reader panel.
+• Choose one input method per conversation to avoid echoes. Settings reset
+  on quit. Quit old copies of Reader if the shortcut is already in use.
+
+OTHER SOURCES
+
+Codex voice chat is the launch default. It follows new inline written
+replies in a recent local Codex voice chat, including an ongoing one.
+Prior messages are skipped. Other assistant updates are optional.
+
+Skydive window (beta) requires Accessibility permission and depends on
+Skydive labeling the reply. It may find no text. Use Quick Read in that case.
+
+Reader processes English speech locally, with the Mac voice as backup.
+It does not monitor the clipboard, capture the screen or record the mic.
+Tested on a MacBook Pro with Apple M5, 32 GB and macOS 27.0.1.

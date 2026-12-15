@@ -1,0 +1,12 @@
+.DS_Store
+.build/
+dist/
+*.app/
+*.zip
+Vendor/kokoro-*/
+Vendor/sherpa-*/
+Tests/Samples/
+Tests/Results.txt
+*.jsonl
+*.wav
+.env*
