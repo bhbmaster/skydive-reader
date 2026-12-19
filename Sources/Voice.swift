@@ -55,10 +55,17 @@ actor NeuralVoice {
         return bytes
     }
 
+    // Load the model before the first reply so it starts speaking sooner.
+    func warm() {
+        if process?.isRunning != true { try? start() }
+    }
+
+    // Returns empty Data when Kokoro has nothing to say for this text, nil on failure.
     func wave(_ text: String, voice: Voice) -> Data? {
+        guard (1...8192).contains(text.utf8.count), voice != .mac else { return nil }
         do {
             if process?.isRunning != true { try start() }
-            guard let process, let input, (1...8192).contains(text.utf8.count), voice != .mac else { return nil }
+            guard let process, let input else { return nil }
             let timeout = DispatchWorkItem { [weak process] in
                 if let process, process.isRunning { process.terminate() }
             }
@@ -70,6 +77,8 @@ actor NeuralVoice {
             payload.append(contentsOf: text.utf8)
             try input.write(contentsOf: payload)
             let count = try read(4).withUnsafeBytes { Int($0.loadUnaligned(as: UInt32.self)) }
+            // The worker answers 0 when a piece produces no audio. Skip it and keep the worker.
+            if count == 0 { return Data() }
             guard (45...6_000_000).contains(count) else { throw VoiceError.failed }
             let data = try read(count)
             guard data.starts(with: "RIFF".utf8) else { throw VoiceError.failed }
@@ -181,6 +190,12 @@ final class Speech: NSObject, ObservableObject, AVAudioPlayerDelegate {
     private var generation = 0
     private var useBackup = false
 
+    func warm() {
+        guard voice != .mac, !useBackup else { return }
+        let engine = engine
+        Task { await engine.warm() }
+    }
+
     func submit(_ raw: String, direct: Bool = false) {
         let clean = Prose.clean(raw)
         guard !clean.isEmpty, recent.accept(clean) else { return }
@@ -243,8 +258,21 @@ final class Speech: NSObject, ObservableObject, AVAudioPlayerDelegate {
         let piece = pieces.removeFirst(), token = generation, selected = voice
         Task {
             var data: Data?
-            if selected != .mac && !useBackup { data = await engine.wave(piece, voice: selected) }
+            if selected != .mac && !useBackup {
+                let started = Date()
+                data = await engine.wave(piece, voice: selected)
+                // A quick worker failure restarts it once instead of switching voices for the session.
+                // A timeout falls back right away so the reply is not delayed twice.
+                if data == nil, token == generation, Date().timeIntervalSince(started) < 5 {
+                    data = await engine.wave(piece, voice: selected)
+                }
+            }
             guard token == generation else { return }
+            if data?.isEmpty == true {
+                rendering = false
+                drive()
+                return
+            }
             if data == nil {
                 if selected != .mac {
                     useBackup = true
