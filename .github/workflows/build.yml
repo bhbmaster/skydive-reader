@@ -1,0 +1,48 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache pinned speech archives
+        uses: actions/cache@v4
+        with:
+          path: .build/downloads
+          key: speech-${{ hashFiles('fetch-dependencies.sh') }}
+
+      - name: Fetch dependencies
+        run: ./fetch-dependencies.sh
+
+      - name: Build
+        run: ./build.sh
+
+      - name: Test
+        run: ./test.sh
+
+      - name: Package app
+        run: ditto -c -k --keepParent "Skydive Reader.app" Skydive-Reader-macOS-arm64.zip
+
+      - name: Keep built app
+        uses: actions/upload-artifact@v4
+        with:
+          name: Skydive-Reader-macOS-arm64
+          path: Skydive-Reader-macOS-arm64.zip
+
+      - name: Upload test previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output
+          path: |
+            Tests/Samples/*.wav
+            .build/*.png
+          if-no-files-found: ignore
