@@ -182,9 +182,14 @@ final class SessionFollower {
         let previous = followed
         followed = newest?.0
         if let latest = newest?.1 { latestActivity = max(latestActivity, latest) }
-        let changed = previous != nil && previous != followed
-        guard let followed else { return Update(status: "Waiting for a Codex voice chat", changed: changed) }
-        let accepted = (messages[followed] ?? []).filter { $0.inline || extended }
+        // Only a switch to another voice chat interrupts speech. When the followed
+        // chat ends, finish reading it, including a reply written just before the end.
+        let changed = previous != nil && followed != nil && previous != followed
+        let source = followed ?? previous
+        let accepted = source.map { (messages[$0] ?? []).filter { $0.inline || extended } } ?? []
+        guard followed != nil else {
+            return Update(status: "Waiting for a Codex voice chat", replies: accepted.map(\.text))
+        }
         return Update(status: "Following Codex voice chat", replies: accepted.map(\.text), changed: changed)
     }
 }

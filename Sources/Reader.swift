@@ -48,6 +48,7 @@ final class Reader: ObservableObject {
             else { self.quick.present() }
         }
         shortcutHelp = hotKeys.register(shortcut)
+        speech.warm()
         resetSource()
         timer = Timer.scheduledTimer(withTimeInterval: 0.65, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }

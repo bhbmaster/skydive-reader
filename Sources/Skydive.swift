@@ -54,30 +54,42 @@ final class SkydiveFollower {
         return value
     }
 
-    private func text(_ element: AXUIElement, _ key: String) -> String {
-        attribute(element, key) as? String ?? ""
+    private static let names = ["AXRole","AXHidden","AXMinimized","AXIdentifier","AXDescription",
+                                "AXValue","AXVisibleChildren","AXChildren"]
+
+    // One round trip per node instead of up to eight. Missing attributes come back as errors and read as nil.
+    private func attributes(_ element: AXUIElement) -> [String: AnyObject] {
+        var raw: CFArray?
+        guard AXUIElementCopyMultipleAttributeValues(element, Self.names as CFArray, [], &raw) == .success,
+              let values = raw as? [AnyObject], values.count == Self.names.count else { return [:] }
+        var result = [String: AnyObject]()
+        for (name, value) in zip(Self.names, values) where CFGetTypeID(value) != AXValueGetTypeID() {
+            result[name] = value
+        }
+        return result
     }
 
     private func replies(_ node: AXUIElement, depth: Int, left: inout Int, tagged: Bool = false) -> [String] {
         guard depth < 14, left > 0 else { return [] }
         left -= 1
-        let role = text(node, "AXRole")
+        let info = attributes(node)
+        let role = info["AXRole"] as? String ?? ""
         guard ["AXWindow","AXGroup","AXSplitGroup","AXScrollArea","AXStaticText"].contains(role),
-              attribute(node,"AXHidden") as? Bool != true,
-              attribute(node,"AXMinimized") as? Bool != true else { return [] }
-        let identifier = text(node, "AXIdentifier")
+              info["AXHidden"] as? Bool != true,
+              info["AXMinimized"] as? Bool != true else { return [] }
+        let identifier = info["AXIdentifier"] as? String ?? ""
         if identifier.range(of: "(input|user|prompt|editor|draft|composerfield|reasoning|toolbar|history|sidebar|transcript|debug|instruction|settings)", options: [.regularExpression,.caseInsensitive]) != nil {
             return []
         }
         let marked = tagged || ReplyLabel.identifiesReply(identifier)
-            || ReplyLabel.identifiesReply(text(node,"AXDescription"))
+            || ReplyLabel.identifiesReply(info["AXDescription"] as? String ?? "")
         if role == "AXStaticText" {
             guard marked else { return [] }
-            let value = text(node, "AXValue").trimmingCharacters(in: .whitespacesAndNewlines)
+            let value = (info["AXValue"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !value.isEmpty, value.count < 65_536 else { return [] }
             return [value]
         }
-        let children = (attribute(node, "AXVisibleChildren") ?? attribute(node,"AXChildren")) as? [AXUIElement] ?? []
+        let children = (info["AXVisibleChildren"] ?? info["AXChildren"]) as? [AXUIElement] ?? []
         let parts = children.prefix(80).flatMap { replies($0, depth: depth + 1, left: &left, tagged: marked) }
         return marked && !parts.isEmpty ? [parts.joined(separator:"\n")] : parts
     }
