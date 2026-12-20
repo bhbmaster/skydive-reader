@@ -29,8 +29,32 @@ final class Reader: ObservableObject {
     private let hotKeys = HotKeys()
     @Published var source = Source.inline { didSet { resetSource() } }
     @Published var extended = false
-    @Published var shortcut = Shortcut.standard { didSet { shortcutHelp = hotKeys.register(shortcut) } }
-    @Published var shortcutHelp = ""
+    @Published private(set) var shortcuts = Shortcuts.standard
+    @Published private(set) var shortcutError: String?
+    weak var editor: ShortcutRecorder?
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        shortcuts = .load(from:defaults)
+    }
+
+    @discardableResult
+    func choose(_ selection: Shortcuts) -> String? {
+        if let error = hotKeys.apply(selection) {
+            if editor == nil { shortcutError = error }
+            return error
+        }
+        shortcuts = selection
+        selection.save(to:defaults)
+        shortcutError = nil
+        return nil
+    }
+
+    func restoreShortcuts() {
+        shortcutError = hotKeys.restore(shortcuts)
+        shortcuts = hotKeys.bindings
+    }
     @Published var status = "Checking for a voice chat…"
     @Published var needsAccess = false
     @Published var larger = false
@@ -42,12 +66,16 @@ final class Reader: ObservableObject {
     func start() {
         quick.submit = { [weak self] value in self?.speech.submit(value, direct: true) }
         quick.stop = { [weak self] in self?.speech.stop() }
-        hotKeys.action = { [weak self] stop in
+        hotKeys.action = { [weak self] chord in
             guard let self else { return }
-            if stop { self.quick.dismiss(); self.speech.stop() }
+            if let editor = self.editor, NSApp.isActive {
+                editor.receive(chord)
+                return
+            }
+            if chord == self.shortcuts.stop { self.quick.dismiss(); self.speech.stop() }
             else { self.quick.present() }
         }
-        shortcutHelp = hotKeys.register(shortcut)
+        restoreShortcuts()
         speech.warm()
         resetSource()
         timer = Timer.scheduledTimer(withTimeInterval: 0.65, repeats: true) { [weak self] _ in
@@ -98,6 +126,7 @@ struct ReaderView: View {
     @ObservedObject var speech: Speech
     @Environment(\.colorScheme) private var scheme
     @State private var help = false
+    @State private var editingKeys = false
     let hide: () -> Void
     private var tint: Color { scheme == .dark ? Color(red: 0.35, green: 0.84, blue: 0.81) : Color(red: 0, green: 0.38, blue: 0.39) }
     private var state: String {
@@ -123,11 +152,35 @@ struct ReaderView: View {
                         Label("Quick Read", systemImage: "text.cursor").frame(minWidth: 116)
                     }.buttonStyle(.borderedProminent).tint(tint).controlSize(.large)
                     Spacer()
-                    Picker("Shortcut", selection:$reader.shortcut) {
-                        ForEach(Shortcut.allCases) { Text($0.rawValue).tag($0) }
-                    }.fixedSize().accessibilityLabel("Quick Read shortcut")
+                    Text("Shortcut")
+                    Menu {
+                        ForEach(Shortcuts.presets.indices,id:\.self) { i in
+                            let option = Shortcuts.presets[i]
+                            if let key = option.quick {
+                                Button { reader.choose(option) } label: {
+                                    if option == reader.shortcuts {
+                                        Label(key.label,systemImage:"checkmark")
+                                    } else { Text(key.label) }
+                                }
+                            }
+                        }
+                        Divider()
+                        Button("Custom…") { editingKeys = true }
+                        Button("Off") { reader.choose(.off) }
+                    } label: {
+                        Text(reader.shortcuts.quick?.label ?? "Off")
+                    }
+                    .fixedSize().accessibilityLabel("Quick Read shortcut")
+                    .accessibilityValue(reader.shortcuts.quick?.spoken ?? "Off")
+                    .sheet(isPresented:$editingKeys) { ShortcutEditor(reader:reader) }
                 }
-                Text(reader.shortcutHelp).font(.system(size:14)).foregroundStyle(.secondary)
+                HStack(spacing:6) {
+                    Text(reader.shortcutError ?? reader.shortcuts.hint)
+                        .foregroundStyle(reader.shortcutError != nil ? Color.orange : Color.secondary)
+                        .fixedSize(horizontal:false,vertical:true)
+                    Spacer(minLength:0)
+                    Button("Custom…") { editingKeys = true }.buttonStyle(.link)
+                }.font(.system(size:14))
             }
             VStack(alignment: .leading,spacing:10) {
                 HStack {
@@ -191,7 +244,7 @@ struct ReaderView: View {
                     VStack(alignment:.leading,spacing: 12) {
                         Text("Your first Skydive conversation").font(.headline)
                         Text("Keep Reader running. Choose Quick Read only, open Skydive separately, then say or paste this prompt.")
-                        Text("Write a one-sentence greeting on screen and leave it there. Press \(reader.shortcut == .off ? "the Quick Read button" : reader.shortcut.rawValue), and wait for the empty Quick Read field. Only if it appears, type the same greeting there and press Return once.")
+                        Text("Write a one-sentence greeting on screen and leave it there. Press \(reader.shortcuts.quick?.spoken ?? "the Quick Read button"), and wait for the empty Quick Read field. Only if it appears, type the same greeting there and press Return once.")
                             .textSelection(.enabled).foregroundStyle(tint)
                         Text("If the shortcut does not work, click Quick Read, paste the greeting and press Return. Escape cancels.")
                         Text("Auto-read").font(.headline)

@@ -1,12 +1,12 @@
-Kokoro · Heart 197670 bytes
-Kokoro · Bella 206032 bytes
-Kokoro · Michael 224324 bytes
-Kokoro · Echo 232290 bytes
+Kokoro · Heart 197674 bytes
+Kokoro · Bella 206024 bytes
+Kokoro · Michael 224318 bytes
+Kokoro · Echo 232202 bytes
 Mac · Samantha 139906 bytes
-Kokoro-12.wav: 4.84 s, 24000 Hz, RMS 2165, peak 17479
-Kokoro-16.wav: 4.67 s, 24000 Hz, RMS 1640, peak 11267
-Kokoro-2.wav: 4.29 s, 24000 Hz, RMS 1897, peak 19075
-Kokoro-3.wav: 4.12 s, 24000 Hz, RMS 1801, peak 12112
+Kokoro-12.wav: 4.84 s, 24000 Hz, RMS 2164, peak 17184
+Kokoro-16.wav: 4.67 s, 24000 Hz, RMS 1642, peak 10818
+Kokoro-2.wav: 4.29 s, 24000 Hz, RMS 1901, peak 20324
+Kokoro-3.wav: 4.12 s, 24000 Hz, RMS 1800, peak 11726
 Mac.wav: 3.17 s, 22050 Hz, RMS 5324, peak 23336
 PASS — active voice thread selected without backlog
 PASS — startup fragment and unrelated thread suppressed
@@ -27,10 +27,30 @@ PASS — Skydive tag allowlist
 PASS — floating baseline skipped
 PASS — streamed floating text settles once
 PASS — untrusted Accessibility path fails closed without prompt
-Hotkey registration: ⌃⌥⌘. stops speech from any app.
+PASS — first launch retains the original shortcut pair
+PASS — all original presets available
+PASS — plain typing cannot become a global shortcut
+PASS — Shift alone is insufficient
+PASS — common Mac key equivalent protected
+PASS — Escape cancels recording
+PASS — recorded physical key, modifiers and prompt text
+PASS — duplicate actions rejected
+PASS — Stop may be disabled separately
+PASS — independent Stop shortcut recorded
+PASS — temporary conflicting global shortcut registered
+PASS — custom global shortcuts registered
+PASS — saved pair restored on next initialization
+PASS — failed second binding preserves active and saved selections
+PASS — failed edit releases its temporary registration
+PASS — both previous keys still reserved
+PASS — shortcut actions can swap keys
+PASS — Off releases keys and survives a restart
+PASS — startup conflict keeps available action without losing the saved pair
+PASS — released shortcut can be reclaimed
 PASS — hidden Quick Read panel accepts editor focus
 PASS — Return submits twice and clears both times
 PASS — Escape cancels and stops
+PASS — shortcut editor renders offscreen
 Offscreen panel size (460.0, 638.0)
 PASS — offscreen panel stayed hidden
 PASS — player accepts Kokoro-3 and speed, never started

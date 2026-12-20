@@ -1,58 +1,6 @@
 import AppKit
 import Carbon
 
-enum Shortcut: String, CaseIterable, Identifiable {
-    case standard = "⌃⌥⌘R"
-    case alternate = "⌃⇧R"
-    case space = "⌃⇧Space"
-    case off = "Off"
-    var id: Self { self }
-    var flags: UInt32 {
-        self == .standard ? UInt32(controlKey | optionKey | cmdKey) : UInt32(controlKey | shiftKey)
-    }
-    var stop: String { self == .standard ? "⌃⌥⌘." : "⌃⇧." }
-}
-
-final class HotKeys {
-    private var handler: EventHandlerRef?
-    private var showRef: EventHotKeyRef?
-    private var stopRef: EventHotKeyRef?
-    var action: ((Bool) -> Void)?
-    private let signature: OSType = 0x534B5952  // SKYR
-
-    init() {
-        var kind = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        InstallEventHandler(GetApplicationEventTarget(), { _, event, context in
-            guard let context, let event else { return OSStatus(eventNotHandledErr) }
-            var key = EventHotKeyID()
-            let err = GetEventParameter(event, EventParamName(kEventParamDirectObject),
-                                        EventParamType(typeEventHotKeyID), nil, MemoryLayout.size(ofValue: key), nil, &key)
-            let owner = Unmanaged<HotKeys>.fromOpaque(context).takeUnretainedValue()
-            guard err == noErr, key.signature == owner.signature else { return OSStatus(eventNotHandledErr) }
-            owner.action?(key.id == 2)
-            return noErr
-        }, 1, &kind, Unmanaged.passUnretained(self).toOpaque(), &handler)
-    }
-
-    func register(_ choice: Shortcut) -> String {
-        remove()
-        guard choice != .off else { return "Open Quick Read from the menu bar." }
-        guard handler != nil, RegisterEventHotKey(UInt32(choice == .space ? kVK_Space : kVK_ANSI_R), choice.flags,
-             EventHotKeyID(signature: signature, id: 1), GetApplicationEventTarget(), 0, &showRef) == noErr
-        else { return "Shortcut in use. Choose a different one." }
-        guard RegisterEventHotKey(UInt32(kVK_ANSI_Period), choice.flags, EventHotKeyID(signature: signature, id: 2),
-                GetApplicationEventTarget(), 0, &stopRef) == noErr else { return "Use Stop in Reader. The stop shortcut is busy." }
-        return choice.stop + " stops speech from any app."
-    }
-
-    func remove() {
-        if let showRef { UnregisterEventHotKey(showRef) }
-        if let stopRef { UnregisterEventHotKey(stopRef) }
-        showRef = nil; stopRef = nil
-    }
-    deinit { remove(); if let handler { RemoveEventHandler(handler) } }
-}
-
 private final class ReplyEditor: NSTextView {
     var send: (() -> Void)?
     var cancel: (() -> Void)?

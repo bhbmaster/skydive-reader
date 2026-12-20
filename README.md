@@ -4,11 +4,11 @@
 
 Hear written replies aloud while the text stays on screen. This independent macOS companion runs Kokoro on your Apple silicon Mac. Four English voices and a Mac voice fallback are included. No API key or paid speech service is required.
 
-**[Download the Mac app](https://github.com/bhbmaster/skydive-reader/releases/download/v1.0.1/Skydive-Reader-macOS-arm64.zip)** · [Release and checksums](https://github.com/bhbmaster/skydive-reader/releases/tag/v1.0.1) · [Plain-text guide](Start%20Here.txt)
+**[Download the Mac app](https://github.com/bhbmaster/skydive-reader/releases/download/v1.1.0/Skydive-Reader-macOS-arm64.zip)** · [Release and checksums](https://github.com/bhbmaster/skydive-reader/releases/tag/v1.1.0) · [Plain-text guide](Start%20Here.txt)
 
 ## Do I need to start it separately?
 
-**Yes.** Start Skydive Reader before the first answer you want to hear. Open Skydive separately. You can join a conversation already underway. Leave Reader running between conversations. **Hide** closes the panel and keeps the shortcuts active. Use the Dock icon or **Reader** in the menu bar to bring it back. After quitting or restarting your Mac, launch it again.
+**Yes.** Start Skydive Reader before the first answer you want to hear. Open Skydive separately. You can join a conversation already underway. Leave Reader running between conversations. **Hide** closes the panel and keeps the shortcuts active. Use the Dock icon or the waveform in the menu bar to bring it back. After quitting or restarting your Mac, launch it again.
 
 ## Install
 
@@ -18,11 +18,22 @@ Hear written replies aloud while the text stays on screen. This independent macO
 
 This is an ad-hoc signed build without Apple notarization. If macOS blocks it, verify that you trust the download and follow [Apple’s instructions for opening an app from an unknown developer](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac). You can also [build from source](#build-from-source).
 
+## Set your own shortcut
+
+1. Open Reader from the waveform in the menu bar. Click **Custom…** under **Shortcut**.
+2. Click **Record** beside **Quick Read**. Hold Control, Option or Command and press a key. You can combine modifiers and add Shift. For example, try **Control + Option + Shift + G**.
+3. Set **Stop** separately if you like. Click the × beside either action to disable just that shortcut. **Esc** cancels recording.
+4. Click **Save**. Reader remembers shortcuts on this Mac. If a combination is unavailable, the previous shortcuts stay active. Try another if macOS or another app intercepts your keys.
+
+**How to use** shows a prompt with your active shortcut. Tell Skydive the new keys if you change them. To revert, click **Custom… → Use defaults → Save**. The Shortcut menu still offers three presets and **Off**.
+
+<img src="docs/shortcuts.png" alt="Custom shortcuts sheet with separate Record buttons for Quick Read and Stop" width="460">
+
 ## Your first Skydive conversation
 
 1. Open Reader. Leave **Voice** on **Kokoro · Heart**. Set **Auto-read** to **Quick Read only**. The default at each launch is **Codex voice chat**.
 2. Open Skydive and start or resume a voice conversation. Skydive needs to be able to use keyboard shortcuts for this example. Reader itself needs no Accessibility or Screen Recording permission for Quick Read.
-3. Say this to Skydive, or paste it in the chat.
+3. Say this to Skydive, or paste it in the chat. If you set a custom shortcut, substitute it for the default throughout.
 
 > Write a one-sentence greeting on screen and leave it there. Press Control + Option + Command + R and wait for the empty Quick Read field. Only if it appears, type the same greeting there and press Return once.
 
@@ -55,7 +66,7 @@ For later replies, tell Skydive the following or add it to your Skydive custom i
 | Enlarge the last reply | A button in the Last reply section |
 | Change the voice or speed | Reader panel, 0.75× to 1.50× |
 
-If a shortcut is busy, quit duplicate copies of Reader or pick a different shortcut. Use the new keys in the prompt. Reader shows the corresponding stop shortcut. Options reset on quit.
+If a shortcut is busy, quit duplicate copies of Reader or choose **Custom…**. Shortcuts persist across launches. Voice, speed and input source reset when Reader quits.
 
 ## How it works
 
@@ -71,7 +82,7 @@ Reader removes Markdown, code blocks and raw links from the speech copy, splits 
 
 **MacBook Pro (Mac17,2), Apple M5, 32 GB memory, macOS 27.0.1 (26A434).** The executable targets Apple silicon and macOS 14 or later. Other macOS versions and Intel Macs were not tested.
 
-The release passed 34 silent checks. Four Kokoro voices and the Apple fallback generated non-silent WAVs. Tests used a silent playback substitute and synthetic chat records. They covered Quick Read submission, filtering, playback controls, duplicate suppression and fallback. Live Skydive automation, cross-app focus restoration and audible output were not tested during the call. [Test results](docs/test-results.txt)
+The release passed 55 silent checks. Four Kokoro voices and the Apple fallback generated non-silent WAVs. Tests used a silent playback substitute and synthetic chat records. They covered custom recording, conflict recovery, restoring shortcuts, Quick Read submission, filtering, playback controls, duplicate suppression and fallback. Live Skydive automation, cross-app focus restoration and audible output were not tested. [Test results](docs/test-results.txt)
 
 ## Build from source
 

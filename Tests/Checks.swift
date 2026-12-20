@@ -116,13 +116,80 @@ struct Checks {
         }
     }
 
+    @MainActor static func shortcuts(_ defaults:UserDefaults) throws {
+        func key(_ code:Int, _ modifiers:NSEvent.ModifierFlags) -> NSEvent {
+            NSEvent.keyEvent(with:.keyDown, location:.zero, modifierFlags:modifiers, timestamp:0,
+                windowNumber:0, context:nil, characters:"",charactersIgnoringModifiers:"",
+                isARepeat:false,keyCode:UInt16(code))!
+        }
+        check(Shortcuts.load(from:defaults) == .standard, "first launch retains the original shortcut pair")
+        check(Shortcuts.presets.count == 3 && Shortcuts.presets.allSatisfy { $0.validationError == nil },
+              "all original presets available")
+        let recorder = ShortcutRecorder(.standard)
+        recorder.begin(.quick)
+        recorder.receive(key(kVK_ANSI_G,[]))
+        check(recorder.error != nil && recorder.draft == .standard, "plain typing cannot become a global shortcut")
+        recorder.receive(key(kVK_ANSI_G,[.shift]))
+        check(recorder.error != nil && recorder.recording == .quick,"Shift alone is insufficient")
+        recorder.receive(key(kVK_ANSI_Q,[.command]))
+        check(recorder.error != nil && recorder.draft == .standard, "common Mac key equivalent protected")
+        recorder.receive(key(kVK_Escape,[]))
+        check(recorder.recording == nil && recorder.draft == .standard, "Escape cancels recording")
+        let flags = controlKey | optionKey | shiftKey | cmdKey
+        let modifiers:NSEvent.ModifierFlags = [.control,.option,.shift,.command]
+        let first = KeyChord(kVK_ANSI_G,flags), second = KeyChord(kVK_ANSI_K,flags)
+        let extra = KeyChord(kVK_ANSI_B,flags), blocked = KeyChord(kVK_ANSI_J,flags)
+        recorder.begin(.quick)
+        recorder.receive(key(kVK_ANSI_G,modifiers))
+        check(recorder.recording == nil && recorder.draft.quick == first && first.label.hasPrefix("⌃⌥⇧⌘")
+              && first.spoken.contains("Command"), "recorded physical key, modifiers and prompt text")
+        recorder.begin(.stop)
+        recorder.receive(key(kVK_ANSI_G,modifiers))
+        check(recorder.draft.validationError != nil, "duplicate actions rejected")
+        recorder.set(.stop,to:nil)
+        check(recorder.draft.stop == nil && recorder.draft.quick == first, "Stop may be disabled separately")
+        recorder.begin(.stop)
+        recorder.receive(key(kVK_ANSI_K,modifiers))
+        let pair = Shortcuts(quick:first,stop:second)
+        check(recorder.draft == pair && recorder.error == nil, "independent Stop shortcut recorded")
+        let owner = HotKeys()
+        check(owner.apply(Shortcuts(quick:blocked,stop:nil)) == nil, "temporary conflicting global shortcut registered")
+        let reader = Reader(defaults:defaults)
+        check(reader.choose(pair) == nil, "custom global shortcuts registered")
+        check(Reader(defaults:defaults).shortcuts == pair, "saved pair restored on next initialization")
+        let busy = Shortcuts(quick:extra,stop:blocked)
+        check(reader.choose(busy) != nil && reader.shortcuts == pair && Shortcuts.load(from:defaults) == pair,
+              "failed second binding preserves active and saved selections")
+        let verifier = HotKeys()
+        check(verifier.apply(Shortcuts(quick:extra,stop:nil)) == nil,
+              "failed edit releases its temporary registration")
+        check(verifier.apply(Shortcuts(quick:first,stop:nil)) != nil &&
+              verifier.apply(Shortcuts(quick:second,stop:nil)) != nil, "both previous keys still reserved")
+        verifier.apply(.off)
+        let swapped = Shortcuts(quick:second,stop:first)
+        check(reader.choose(swapped) == nil && reader.shortcuts == swapped, "shortcut actions can swap keys")
+        check(reader.choose(.off) == nil && Reader(defaults:defaults).shortcuts == .off &&
+              verifier.apply(pair) == nil, "Off releases keys and survives a restart")
+        verifier.apply(.off)
+        busy.save(to:defaults)
+        let restarted = Reader(defaults:defaults)
+        restarted.restoreShortcuts()
+        check(restarted.shortcuts.quick == extra && restarted.shortcuts.stop == nil && restarted.shortcutError != nil
+              && Shortcuts.load(from:defaults) == busy, "startup conflict keeps available action without losing the saved pair")
+        owner.apply(.off)
+        restarted.choose(.off)
+        check(restarted.choose(busy) == nil && restarted.shortcutError == nil, "released shortcut can be reclaimed")
+        restarted.choose(.off)
+        Shortcuts.standard.save(to:defaults)
+    }
+
     @MainActor static func interface() throws {
         let app = NSApplication.shared
         app.setActivationPolicy(.prohibited)
-        let shortcut = HotKeys()
-        let status = shortcut.register(.standard)
-        shortcut.remove()
-        print("Hotkey registration:", status)
+        let suite = "io.github.bhbmaster.SkydiveReader.Tests." + UUID().uuidString
+        let defaults = UserDefaults(suiteName:suite)!
+        defer { defaults.removePersistentDomain(forName:suite) }
+        try shortcuts(defaults)
         let quick = QuickEntry()
         try quick.preview()
         print("PASS — hidden Quick Read panel accepts editor focus")
@@ -133,8 +200,17 @@ struct Checks {
         check(quick.exercise("  First\nline  ",code:kVK_Return) && quick.exercise("Second",code:kVK_Return)
                && input == ["First\nline","Second"],"Return submits twice and clears both times")
         check(quick.exercise("Cancel this",code:kVK_Escape) && input.count==2 && stops==1,"Escape cancels and stops")
-        let model = Reader()
-        model.shortcutHelp = status
+        let model = Reader(defaults:defaults)
+        let sheet = NSHostingView(rootView:ShortcutEditor(reader:model))
+        let screen = NSWindow(contentRect:NSRect(origin:.zero,size:sheet.fittingSize),styleMask:[.borderless],backing:.buffered,defer:false)
+        screen.contentView = sheet
+        screen.setContentSize(sheet.fittingSize)
+        sheet.layoutSubtreeIfNeeded()
+        if let rep = sheet.bitmapImageRepForCachingDisplay(in:sheet.bounds) {
+            sheet.cacheDisplay(in:sheet.bounds,to:rep)
+            try rep.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:".build/shortcuts.png"))
+        }
+        check(!screen.isVisible && sheet.bounds.width > 0, "shortcut editor renders offscreen")
         model.status = "Following Codex voice chat"
         let view = NSHostingView(rootView: ReaderView(reader:model,speech:model.speech,hide:{}).padding(.top,16))
         let window = NSWindow(contentRect:NSRect(origin:.zero,size:view.fittingSize),styleMask:[.borderless],backing:.buffered,defer:false)

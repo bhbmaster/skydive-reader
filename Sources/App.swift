@@ -14,11 +14,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         model = Reader()
-        item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = item.button {
             button.image = NSImage(systemSymbolName: "waveform", accessibilityDescription: "Skydive Reader")
-            button.imagePosition = .imageLeading
-            button.title = " Reader"
+            button.imagePosition = .imageOnly
+            button.setAccessibilityLabel("Skydive Reader")
             button.toolTip = "Skydive Reader • Click for controls, right-click for quick actions"
             button.target = self
             button.action = #selector(toggle)

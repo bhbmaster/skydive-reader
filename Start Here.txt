@@ -11,11 +11,21 @@ Unzip Skydive-Reader-macOS-arm64.zip. Drag Skydive Reader.app into
 Applications, then drag the installed app to the Dock if you like.
 The voices are included. Use an Apple silicon Mac.
 
+SET YOUR OWN SHORTCUT
+
+Click Custom… under Shortcut. Click Record next to Quick Read, then press
+your combination. Include Control, Option or Command. For example, try
+Control + Option + Shift + G. Change Stop separately or click its × to
+disable it. Click Save. If a key is taken, your old shortcuts stay active.
+
+Use your new Quick Read keys in the prompt below. Reader remembers your
+shortcuts when you quit. To reset them, choose Custom… → Use defaults → Save.
+
 YOUR FIRST SKYDIVE CONVERSATION
 
 1. Click Skydive Reader in the Dock or open it from Applications.
    Leave Voice on Kokoro · Heart. Under Auto-read, choose Quick Read only.
-   You can click Hide. Reader will stay in the menu bar.
+   You can click Hide. The waveform stays in the menu bar.
 2. Open Skydive separately. Start a voice conversation or resume one.
 3. Say this to Skydive, or paste it into the chat.
 
@@ -24,7 +34,7 @@ YOUR FIRST SKYDIVE CONVERSATION
    Only if it appears, type the same greeting there and press Return once.”
 
 4. You should see the greeting in Skydive and hear it through Reader after
-   a short delay. Click Reader in the menu bar to see it again or repeat it.
+   a short delay. Click the waveform in the menu bar to see or repeat it.
 
 Writing on screen alone does not trigger Quick Read. If Skydive cannot
 use the shortcut, press it yourself or click Quick Read. Paste the
@@ -43,8 +53,8 @@ CONTROLS
 • Return reads the text. Shift + Return adds a line. Esc cancels and stops.
 • Control + Option + Command + period stops speech from any app.
 • Pause, Stop, Repeat, voice, speed and larger text are in the Reader panel.
-• Choose one input method per conversation to avoid echoes. Settings reset
-  on quit. Quit old copies of Reader if the shortcut is already in use.
+• Choose one input method per conversation to avoid echoes. Your voice,
+  speed and input source reset on quit. Close duplicate copies of Reader.
 
 OTHER SOURCES
 
