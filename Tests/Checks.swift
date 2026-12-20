@@ -191,6 +191,7 @@ struct Checks {
         defer { defaults.removePersistentDomain(forName:suite) }
         try shortcuts(defaults)
         let quick = QuickEntry()
+        quick.stopKey = Shortcuts.standard.stop
         try quick.preview()
         print("PASS — hidden Quick Read panel accepts editor focus")
         var input = [String]()
@@ -201,6 +202,16 @@ struct Checks {
                && input == ["First\nline","Second"],"Return submits twice and clears both times")
         check(quick.exercise("Cancel this",code:kVK_Escape) && input.count==2 && stops==1,"Escape cancels and stops")
         let model = Reader(defaults:defaults)
+        let help = NSHostingView(rootView:ReaderHelp(reader:model))
+        let helpWindow = NSWindow(contentRect:NSRect(origin:.zero,size:help.fittingSize),styleMask:[.borderless],backing:.buffered,defer:false)
+        helpWindow.contentView = help
+        helpWindow.setContentSize(help.fittingSize)
+        help.layoutSubtreeIfNeeded()
+        if let rep = help.bitmapImageRepForCachingDisplay(in:help.bounds) {
+            help.cacheDisplay(in:help.bounds,to:rep)
+            try rep.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:".build/help.png"))
+        }
+        check(!helpWindow.isVisible && help.bounds.height < 600, "help guide fits the Reader window")
         let sheet = NSHostingView(rootView:ShortcutEditor(reader:model))
         let screen = NSWindow(contentRect:NSRect(origin:.zero,size:sheet.fittingSize),styleMask:[.borderless],backing:.buffered,defer:false)
         screen.contentView = sheet
@@ -278,6 +289,39 @@ struct Checks {
         backup.submit("A clear morning.")
         try await waitForPlayer(3)
         check(players[2].playing && !backup.notice.isEmpty,"missing Kokoro triggers real Apple render with a silent test output")
+        backup.stop()
+        speech.voice = .bella
+        speech.testVoice()
+        check(speech.testing && speech.busy && speech.last.isEmpty, "voice test starts without a conversation")
+        try await waitForPlayer(4)
+        check(players[3].playing && players[3].rate == 1.25 && speech.notice.isEmpty,
+              "voice sample uses Kokoro at the selected speed")
+        speech.finished(players[3],success:true)
+        check(!speech.testing && !speech.busy && speech.last.isEmpty, "completed test leaves Last reply empty")
+        speech.testVoice()
+        try await waitForPlayer(5)
+        speech.submit("A real reply arrives.")
+        check(players[4].stopped && !speech.testing && speech.last == "A real reply arrives.",
+              "repeated test bypasses deduplication and yields to a new reply")
+        try await waitForPlayer(6)
+        speech.testVoice()
+        check(!speech.testing && players[5].playing && !players[5].stopped, "test cannot interrupt a real reply")
+        speech.finished(players[5],success:true)
+        speech.voice = .mac
+        speech.testVoice()
+        try await waitForPlayer(7)
+        check(players[6].playing && speech.testing && speech.notice.isEmpty, "Mac voice test reaches silent output")
+        speech.stop()
+        check(players[6].stopped && !speech.testing && speech.last == "A real reply arrives.",
+              "Stop test preserves the last real reply")
+        speech.repeatLast()
+        try await waitForPlayer(8)
+        check(players[7].playing && !speech.testing && speech.last == "A real reply arrives.", "Repeat still targets the real reply")
+        speech.stop()
+        backup.testVoice()
+        try await waitForPlayer(9)
+        check(players[8].playing && backup.testing && backup.notice.contains("Mac voice"),
+              "voice test clearly identifies the fallback when Kokoro is unavailable")
         backup.stop()
     }
 

@@ -1,12 +1,12 @@
-Kokoro · Heart 197674 bytes
-Kokoro · Bella 206024 bytes
-Kokoro · Michael 224318 bytes
-Kokoro · Echo 232202 bytes
+Kokoro · Heart 197668 bytes
+Kokoro · Bella 206032 bytes
+Kokoro · Michael 224316 bytes
+Kokoro · Echo 232290 bytes
 Mac · Samantha 139906 bytes
-Kokoro-12.wav: 4.84 s, 24000 Hz, RMS 2164, peak 17184
-Kokoro-16.wav: 4.67 s, 24000 Hz, RMS 1642, peak 10818
-Kokoro-2.wav: 4.29 s, 24000 Hz, RMS 1901, peak 20324
-Kokoro-3.wav: 4.12 s, 24000 Hz, RMS 1800, peak 11726
+Kokoro-12.wav: 4.84 s, 24000 Hz, RMS 2166, peak 17478
+Kokoro-16.wav: 4.67 s, 24000 Hz, RMS 1635, peak 10752
+Kokoro-2.wav: 4.29 s, 24000 Hz, RMS 1899, peak 19966
+Kokoro-3.wav: 4.12 s, 24000 Hz, RMS 1802, peak 11771
 Mac.wav: 3.17 s, 22050 Hz, RMS 5324, peak 23336
 PASS — active voice thread selected without backlog
 PASS — startup fragment and unrelated thread suppressed
@@ -50,8 +50,9 @@ PASS — released shortcut can be reclaimed
 PASS — hidden Quick Read panel accepts editor focus
 PASS — Return submits twice and clears both times
 PASS — Escape cancels and stops
+PASS — help guide fits the Reader window
 PASS — shortcut editor renders offscreen
-Offscreen panel size (460.0, 638.0)
+Offscreen panel size (460.0, 653.0)
 PASS — offscreen panel stayed hidden
 PASS — player accepts Kokoro-3 and speed, never started
 PASS — player accepts Mac and speed, never started
@@ -64,3 +65,22 @@ PASS — repeat last
 PASS — stop retains repeat text
 PASS — stale synthesis discarded after stop
 PASS — missing Kokoro triggers real Apple render with a silent test output
+PASS — voice test starts without a conversation
+PASS — voice sample uses Kokoro at the selected speed
+PASS — completed test leaves Last reply empty
+PASS — repeated test bypasses deduplication and yields to a new reply
+PASS — test cannot interrupt a real reply
+PASS — Mac voice test reaches silent output
+PASS — Stop test preserves the last real reply
+PASS — Repeat still targets the real reply
+PASS — voice test clearly identifies the fallback when Kokoro is unavailable
+PASS — Quick Read immediately has keyboard focus with main window closed
+PASS — Escape closes the panel and discards the draft with main window closed
+PASS — Escape also closes Quick Read outside the text field
+PASS — Command W closes Quick Read
+PASS — window close button cancels
+PASS — Cancel button discards without submitting
+PASS — Read button submits once and closes
+PASS — Shift Return inserts a line in the open panel
+PASS — Return submits and closes after repeated openings
+PASS — Escape works after Hide without reopening Reader

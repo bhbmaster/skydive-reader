@@ -55,7 +55,9 @@ struct KeyChord: Hashable, Codable {
          (shiftKey,"⇧","Shift"), (cmdKey,"⌘","Command")].filter { Int(flags) & $0.0 != 0 }
     }
     var label: String { modifiers.map(\.1).joined() + (name ?? "?") }
-    var spoken: String { (modifiers.map(\.2) + [name ?? "?"]).joined(separator:" + ") }
+    private var keyName: String { name == "." ? "Period" : (name ?? "?") }
+    var displayLabel: String { name == "." ? modifiers.map(\.1).joined() + " Period" : label }
+    var spoken: String { (modifiers.map(\.2) + [keyName]).joined(separator:" + ") }
 
     var validationError: String? {
         guard flags & UInt32(controlKey | optionKey | cmdKey) != 0,
@@ -102,7 +104,7 @@ struct Shortcuts: Equatable, Codable {
         return quick?.validationError ?? stop?.validationError
     }
     var hint: String {
-        if let stop { return "\(stop.label) stops speech from any app." }
+        if let stop { return "\(stop.displayLabel) stops speech from any app." }
         return quick == nil ? "Use the buttons in Reader. Shortcuts are off." : "Use Stop in Reader to end speech."
     }
 

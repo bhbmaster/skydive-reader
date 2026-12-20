@@ -29,7 +29,9 @@ final class Reader: ObservableObject {
     private let hotKeys = HotKeys()
     @Published var source = Source.inline { didSet { resetSource() } }
     @Published var extended = false
-    @Published private(set) var shortcuts = Shortcuts.standard
+    @Published private(set) var shortcuts = Shortcuts.standard {
+        didSet { quick.stopKey = shortcuts.stop }
+    }
     @Published private(set) var shortcutError: String?
     weak var editor: ShortcutRecorder?
     private let defaults: UserDefaults
@@ -37,6 +39,7 @@ final class Reader: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         shortcuts = .load(from:defaults)
+        quick.stopKey = shortcuts.stop
     }
 
     @discardableResult
@@ -131,12 +134,13 @@ struct ReaderView: View {
     private var tint: Color { scheme == .dark ? Color(red: 0.35, green: 0.84, blue: 0.81) : Color(red: 0, green: 0.38, blue: 0.39) }
     private var state: String {
         if speech.paused { return "Paused" }
+        if speech.testing { return "Testing voice" }
         if speech.speaking { return "Reading" }
         if speech.busy { return "Preparing" }
         return "Ready"
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 Image(systemName:"waveform").font(.system(size: 23, weight:.semibold))
                     .foregroundStyle(.white).frame(width: 44,height: 44)
@@ -147,6 +151,8 @@ struct ReaderView: View {
                     .font(.system(size: 14, weight:.semibold)).foregroundStyle(tint)
             }
             VStack(alignment:.leading,spacing: 10) {
+                Text("Type or paste in Quick Read. Return reads. Esc cancels.")
+                    .font(.system(size:15,weight:.medium))
                 HStack {
                     Button { reader.quick.present() } label: {
                         Label("Quick Read", systemImage: "text.cursor").frame(minWidth: 116)
@@ -191,7 +197,7 @@ struct ReaderView: View {
                     }.font(.title3).buttonStyle(.plain).accessibilityLabel(reader.larger ? "Smaller text" : "Larger text")
                 }
                 ScrollView {
-                    Text(speech.last.isEmpty ? "Open Skydive separately. Choose Quick Read only below, then click How to use for a first conversation." : speech.last)
+                    Text(speech.last.isEmpty ? "Choose a voice and click Test voice to hear a sample. Open How to use for Skydive setup and controls." : speech.last)
                         .font(.system(size: reader.larger ? 28 : 21, weight:.regular,design:.rounded))
                         .lineSpacing(3).frame(maxWidth:.infinity,alignment:.leading)
                         .textSelection(.enabled)
@@ -215,7 +221,15 @@ struct ReaderView: View {
                 Spacer()
                 Picker("Voice", selection:$speech.voice) {
                     ForEach(Voice.allCases) { Text($0.name).tag($0) }
-                }.labelsHidden().frame(width: 230)
+                }.labelsHidden().frame(width: 194)
+                Button {
+                    if speech.testing { speech.stop() } else { speech.testVoice() }
+                } label: {
+                    Label(speech.testing ? "Stop test" : "Test voice",
+                          systemImage:speech.testing ? "stop.fill" : "speaker.wave.2.fill")
+                }
+                .disabled(speech.busy && !speech.testing)
+                .help(speech.testing ? "Stop the voice sample" : "Play a short sample at the selected speed when Reader is idle")
             }
             HStack(spacing: 14) {
                 Text("Speed")
@@ -240,18 +254,7 @@ struct ReaderView: View {
                 }
             }.frame(minHeight: 85,alignment:.top)
             HStack {
-                Button("How to use") { help.toggle() }.popover(isPresented:$help,arrowEdge:.bottom) {
-                    VStack(alignment:.leading,spacing: 12) {
-                        Text("Your first Skydive conversation").font(.headline)
-                        Text("Keep Reader running. Choose Quick Read only, open Skydive separately, then say or paste this prompt.")
-                        Text("Write a one-sentence greeting on screen and leave it there. Press \(reader.shortcuts.quick?.spoken ?? "the Quick Read button"), and wait for the empty Quick Read field. Only if it appears, type the same greeting there and press Return once.")
-                            .textSelection(.enabled).foregroundStyle(tint)
-                        Text("If the shortcut does not work, click Quick Read, paste the greeting and press Return. Escape cancels.")
-                        Text("Auto-read").font(.headline)
-                        Text("Codex follows new written replies in a local voice chat. The Skydive beta looks only for labeled reply text and requires Accessibility. If it finds none, use Quick Read.")
-                        Text("Hide keeps Reader running. Click its Dock icon to return. All voices run on this Mac.").foregroundStyle(.secondary)
-                    }.padding(20).frame(width:350)
-                }
+                Button("How to use") { help = true }.sheet(isPresented:$help) { ReaderHelp(reader:reader) }
                 Spacer()
                 Button("Hide") { hide() }
                 Button("Quit") { NSApp.terminate(nil) }

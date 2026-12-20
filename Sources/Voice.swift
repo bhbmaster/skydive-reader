@@ -168,7 +168,11 @@ extension AVAudioPlayer: Playback {}
 
 @MainActor
 final class Speech: NSObject, ObservableObject, AVAudioPlayerDelegate {
-    @Published var voice = Voice.heart
+    static let sample = "Welcome to Skydive Reader. The morning sky is clear."
+    @Published var voice = Voice.heart {
+        didSet { if testing && voice != oldValue { stop() } }
+    }
+    @Published private(set) var testing = false
     @Published var speed: Double = 1 { didSet { player?.rate = Float(speed) } }
     @Published private(set) var last = ""
     @Published private(set) var paused = false
@@ -199,9 +203,20 @@ final class Speech: NSObject, ObservableObject, AVAudioPlayerDelegate {
     func submit(_ raw: String, direct: Bool = false) {
         let clean = Prose.clean(raw)
         guard !clean.isEmpty, recent.accept(clean) else { return }
-        if direct { stop() }
+        if direct || testing { stop() }
         last = clean
         pieces.append(contentsOf: Prose.chunks(clean))
+        drive()
+    }
+
+    // Play a fixed, repeatable sample without affecting Last reply, duplicate
+    // filtering or an in-progress conversation. A new reply takes priority.
+    func testVoice() {
+        guard !busy else { return }
+        notice = ""
+        if voice != .mac { useBackup = false }
+        testing = true
+        pieces = [Self.sample]
         drive()
     }
 
@@ -222,6 +237,7 @@ final class Speech: NSObject, ObservableObject, AVAudioPlayerDelegate {
         paused = false
         busy = false
         speaking = false
+        testing = false
         notice = ""
         if clear { last = ""; recent = RecentReplies() }
     }
@@ -252,6 +268,7 @@ final class Speech: NSObject, ObservableObject, AVAudioPlayerDelegate {
             speaking = true
         }
         busy = player != nil || rendering || !pieces.isEmpty
+        if !busy { testing = false }
         // Render at most one buffer ahead. Discard every stale result after Stop.
         guard prepared == nil, !rendering, !pieces.isEmpty else { return }
         rendering = true
@@ -268,6 +285,7 @@ final class Speech: NSObject, ObservableObject, AVAudioPlayerDelegate {
                 }
             }
             guard token == generation else { return }
+            if data?.isEmpty == true && testing { data = nil }
             if data?.isEmpty == true {
                 rendering = false
                 drive()
@@ -276,7 +294,7 @@ final class Speech: NSObject, ObservableObject, AVAudioPlayerDelegate {
             if data == nil {
                 if selected != .mac {
                     useBackup = true
-                    notice = "Kokoro unavailable. Using the Mac voice until restart."
+                    notice = "Using the Mac voice. Click Test voice to retry Kokoro."
                 }
                 data = await MacVoice().wave(piece)
             }

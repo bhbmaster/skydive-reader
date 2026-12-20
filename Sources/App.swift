@@ -85,7 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     @objc func quick() { model.quick.present() }
     @objc func pause() { model.speech.togglePause() }
-    @objc func stop() { model.speech.stop() }
+    @objc func stop() { model.quick.dismiss(); model.speech.stop() }
     @objc func again() { model.speech.repeatLast() }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if panel != nil { show() }
@@ -97,7 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let args = CommandLine.arguments
         guard args.count == 3 else { exit(2) }
         let folder = URL(fileURLWithPath: args[2], isDirectory: true)
-        let sample = "Welcome to Skydive Reader. The morning sky is clear."
+        let sample = Speech.sample
         let engine = NeuralVoice()
         do {
             for voice in Voice.allCases {

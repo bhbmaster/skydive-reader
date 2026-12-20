@@ -9,7 +9,29 @@ INSTALL ON ANOTHER MAC
 
 Unzip Skydive-Reader-macOS-arm64.zip. Drag Skydive Reader.app into
 Applications, then drag the installed app to the Dock if you like.
-The voices are included. Use an Apple silicon Mac.
+Requires Apple silicon (M1 or later) and macOS 14 Sonoma or later.
+Intel Macs are unsupported.
+
+TRY A VOICE AND QUICK READ
+
+1. Choose Voice and Speed. Click Test voice to hear a sample. Stop test
+   ends it early. Your last reply stays available for Repeat.
+2. Click Quick Read. Type or paste a sentence. Click Read or press Return.
+   Shift + Return adds a line. Clicking away discards the draft.
+3. Esc, Cancel, Command + W or the red close button cancels the draft
+   and stops speech, even with the main window closed.
+4. After Return closes the field, press Control + Option + Command + Period
+   to stop speech, or right-click the waveform and choose Stop.
+
+Open How to use for Get started, Auto-read and Controls. The Quick Read
+window shows the current Stop shortcut if you have changed it.
+
+WHERE THE VOICES COME FROM
+
+Reader includes Kokoro, a free AI speech model from Hexgrad packaged by
+sherpa-onnx. Heart, Bella, Michael and Echo run offline. No separate
+download or API key is needed. The Mac voice comes from macOS and is
+also the backup if Kokoro is unavailable.
 
 SET YOUR OWN SHORTCUT
 

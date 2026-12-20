@@ -30,4 +30,4 @@ https://github.com/csukuangfj/espeak-ng/tree/ed530aa113046142eb5115cf2fc9157854d
 The helper VoiceWorker is provided under GPL-3.0-or-later.
 See eSpeak-NG.txt for the GPL text. The Swift app is a separate program.
 The release and build instructions are available at
-https://github.com/bhbmaster/skydive-reader/releases/tag/v1.1.0
+https://github.com/bhbmaster/skydive-reader/releases/tag/v1.2.0
